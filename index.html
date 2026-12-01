@@ -47,7 +47,7 @@ button.stat{cursor:pointer}
 input,select,button{font:inherit;color:var(--text)}
 input[type=text],input[type=search],input[type=password],select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
 input[readonly]{background:var(--head);color:var(--muted)}
-.bar input{flex:1 1 200px}.bar select{flex:0 1 170px;width:auto}
+.bar input{flex:1 1 200px}.bar select{flex:0 1 180px;width:auto}
 button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;cursor:pointer}
 button.primary{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
 button.danger{color:var(--danger)}
@@ -126,9 +126,9 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
           <option value="">All Batches</option>
         </select>
         <select id="f_mode" aria-label="Choose Calendar or Academic Year">
-          <option value="">Calendar &amp; Academic</option>
-          <option value="cal">Calendar Year</option>
+          <option value="">All Period Types</option>
           <option value="acad">Academic Year</option>
+          <option value="cal">Calendar Year</option>
         </select>
         <select id="f_period" aria-label="Select Year Value">
           <option value="">All Years</option>
@@ -138,7 +138,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
           <option value="name">Sort: Name</option>
           <option value="reg">Sort: Reg.No</option>
           <option value="batch">Sort: Batch</option>
-          <option value="acadYear">Sort: Academic Year</option>
+          <option value="periodYear">Sort: Period Year</option>
         </select>
         <button class="primary" id="add">+ Add student</button>
         <button id="exp">Export CSV</button>
@@ -149,7 +149,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
       </div>
       <div class="tw"><table>
         <thead>
-          <tr><th rowspan="3">Sl</th><th rowspan="3">Name</th><th rowspan="3">Degree</th><th rowspan="3">Reg.No</th><th rowspan="3">Batch</th><th rowspan="3">Academic Year</th><th colspan="8">PAID</th><th colspan="3">Receive</th><th rowspan="3">Apply</th><th rowspan="3"></th></tr>
+          <tr><th rowspan="3">Sl</th><th rowspan="3">Name</th><th rowspan="3">Degree</th><th rowspan="3">Reg.No</th><th rowspan="3">Batch</th><th rowspan="3">Period</th><th colspan="8">PAID</th><th colspan="3">Receive</th><th rowspan="3">Apply</th><th rowspan="3"></th></tr>
           <tr><th colspan="4">Course Fee</th><th colspan="4">Exam Fee</th><th rowspan="2">Provisional</th><th rowspan="2">Consolidate</th><th rowspan="2">Degree</th></tr>
           <tr><th>I</th><th>II</th><th>III</th><th>IV</th><th>I</th><th>II</th><th>III</th><th>IV</th></tr>
         </thead>
@@ -173,18 +173,18 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   <label>Name *</label><input type="text" id="f_name" autocomplete="off">
   <label>Degree</label><input type="text" id="f_degree" placeholder="e.g. B.A.Tam / M.A.Eng" autocomplete="off">
   <label>Reg.No</label><input type="text" id="f_reg" autocomplete="off">
-  <label>Batch &amp; Year Type</label>
+  <label>Batch &amp; Period Type</label>
   <div class="g_cls">
     <select id="f_batch" aria-label="Batch"></select>
     <select id="f_mode" aria-label="Choose Calendar or Academic Year">
-      <option value="cal">Calendar Year</option>
       <option value="acad">Academic Year</option>
+      <option value="cal">Calendar Year</option>
     </select>
   </div>
-  <label id="f_period_lbl">Calendar Year / Academic Year</label>
+  <label id="f_period_lbl">Academic Year</label>
   <div class="g_cls">
-    <select id="f_calYear" aria-label="Calendar Year"></select>
     <select id="f_acadYear" aria-label="Academic Year"></select>
+    <select id="f_calYear" aria-label="Calendar Year" hidden></select>
   </div>
   <label>Paid – Course Fee (I / II / III / IV)</label>
   <div class="g3"><input type="text" id="f_c1"><input type="text" id="f_c2"><input type="text" id="f_c3"><input type="text" id="f_c4"></div>
@@ -342,8 +342,22 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
     return v;
   }
   function getBatch(s){return formatBatch(s.batch)}
-  function getCalYear(s){return s_(s.calYear)||DEFAULT_CAL}
-  function getAcadYear(s){return s_(s.acadYear)||DEFAULT_ACAD}
+  function getPeriodType(s){
+    if(s.periodType==="cal"||s.periodType==="acad")return s.periodType;
+    if(s.acadYear&&!s.calYear)return "acad";
+    if(s.calYear&&!s.acadYear)return "cal";
+    return s.acadYear?"acad":"cal";
+  }
+  function getPeriodYear(s){
+    var pt=getPeriodType(s);
+    if(s.periodYear)return s_(s.periodYear);
+    return pt==="acad"?s_(s.acadYear):s_(s.calYear);
+  }
+  function formatPeriodDisplay(s){
+    var pt=getPeriodType(s), py=getPeriodYear(s);
+    if(!py)return "";
+    return (pt==="acad"?"AY ":"CY ")+py;
+  }
   function byEntry(a,b){return (a.ts||0)-(b.ts||0)||s_(a.name).localeCompare(s_(b.name))}
   function cell(tr,text,cls){var td=document.createElement("td");td.textContent=text;if(cls)td.className=cls;tr.appendChild(td);return td}
   function escAttr(v){return String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
@@ -361,8 +375,10 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
     var list=[];
     for(var y=START_YEAR;y<=MAX_YEAR;y++)list.push(String(y));
     students.forEach(function(s){
-      var cy=getCalYear(s);
-      if(cy&&list.indexOf(cy)<0)list.push(cy);
+      if(getPeriodType(s)==="cal"){
+        var cy=getPeriodYear(s);
+        if(cy&&list.indexOf(cy)<0)list.push(cy);
+      }
     });
     return list;
   }
@@ -370,8 +386,10 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
     var list=[];
     for(var y=START_YEAR;y<=MAX_YEAR;y++)list.push(y+"-"+String(y+1).slice(-2));
     students.forEach(function(s){
-      var ay=getAcadYear(s);
-      if(ay&&list.indexOf(ay)<0)list.push(ay);
+      if(getPeriodType(s)==="acad"){
+        var ay=getPeriodYear(s);
+        if(ay&&list.indexOf(ay)<0)list.push(ay);
+      }
     });
     return list;
   }
@@ -417,7 +435,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 
   function getSortVal(s,sk){
     if(sk==="batch")return getBatch(s);
-    if(sk==="acadYear")return getAcadYear(s);
+    if(sk==="periodYear")return formatPeriodDisplay(s);
     return s_(s[sk]);
   }
 
@@ -427,12 +445,13 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
     var q=$("q").value.trim().toLowerCase(), fb=$("f_batch").value, fm=$("f_mode").value, fp=$("f_period").value, sk=$("sort").value;
     var rows=all.filter(function(s){
       if(fb&&getBatch(s)!==fb)return false;
-      if(fm==="cal"&&fp&&getCalYear(s)!==fp)return false;
-      if(fm==="acad"&&fp&&getAcadYear(s)!==fp)return false;
-      return !q||[s.name,s.degree,s.reg,getBatch(s),getAcadYear(s)].join(" ").toLowerCase().indexOf(q)>=0;
+      var pt=getPeriodType(s), py=getPeriodYear(s);
+      if(fm&&pt!==fm)return false;
+      if(fp&&py!==fp)return false;
+      return !q||[s.name,s.degree,s.reg,getBatch(s),formatPeriodDisplay(s)].join(" ").toLowerCase().indexOf(q)>=0;
     });
     if(sk!=="sl")rows.sort(function(a,b){return getSortVal(a,sk).localeCompare(getSortVal(b,sk),undefined,{numeric:true})});
-    var pTag=fm&&fp?((fm==="cal"?"Calendar: ":"Academic: ")+fp):"";
+    var pTag=fm?(fp?((fm==="cal"?"Calendar: ":"Academic: ")+fp):(fm==="cal"?"Calendar Year":"Academic Year")):"";
     var tag=[fb,pTag].filter(Boolean).join(" • ");
     $("cnt").textContent=rows.length+(rows.length!==students.length?" / "+students.length:"")+(tag?" ["+tag+"]":"");
     var body=$("body");body.innerHTML="";
@@ -444,7 +463,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
     rows.forEach(function(s){
       var tr=document.createElement("tr");
       cell(tr,sl[s.id]);cell(tr,s.name,"l");cell(tr,s.degree);cell(tr,s.reg);
-      cell(tr,getBatch(s));cell(tr,getAcadYear(s));
+      cell(tr,getBatch(s));cell(tr,formatPeriodDisplay(s));
       ["c1","c2","c3","c4","e1","e2","e3","e4"].forEach(function(f){cell(tr,s_(s[f]))});
       BOOL.forEach(function(f){cell(tr,s[f]?"✓":"")});
       var a=cell(tr,"","act");
@@ -545,11 +564,13 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
     editing=s?s.id:null;
     $("dt").textContent=s?"Edit student ("+level+")":"Add student ("+level+")";
     ["name","degree","reg","c1","c2","c3","c4","e1","e2","e3","e4"].forEach(function(f){$("f_"+f).value=s&&s[f]?s[f]:""});
+    var pt=s?getPeriodType(s):($("f_mode").value||"acad");
+    var py=s?getPeriodYear(s):"";
     var bVal=s?getBatch(s):($("f_batch").value||(START_YEAR+" Batch"));
-    var cVal=s?getCalYear(s):(($("f_mode").value==="cal"&&$("f_period").value)||DEFAULT_CAL);
-    var aVal=s?getAcadYear(s):(($("f_mode").value==="acad"&&$("f_period").value)||DEFAULT_ACAD);
+    var cVal=pt==="cal"&&py?py:DEFAULT_CAL;
+    var aVal=pt==="acad"&&py?py:DEFAULT_ACAD;
     syncFormSelects(bVal,cVal,aVal);
-    $("f_mode").value=($("f_mode").value==="cal"||$("f_mode").value==="acad")?$("f_mode").value:(s&&s.calYear&&!s.acadYear?"cal":"acad");
+    $("f_mode").value=pt;
     applyFormMode();
     BOOL.forEach(function(f){$("f_"+f).checked=!!(s&&s[f])});
     $("err").textContent="";$("dlg").showModal();
@@ -560,8 +581,10 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
     var rec={};
     ["name","degree","reg","c1","c2","c3","c4","e1","e2","e3","e4"].forEach(function(f){rec[f]=$("f_"+f).value.trim()});
     rec.batch=formatBatch($("f_batch").value);
-    rec.calYear=$("f_calYear").value||DEFAULT_CAL;
-    rec.acadYear=$("f_acadYear").value||DEFAULT_ACAD;
+    rec.periodType=$("f_mode").value==="cal"?"cal":"acad";
+    rec.periodYear=rec.periodType==="cal"?($("f_calYear").value||DEFAULT_CAL):($("f_acadYear").value||DEFAULT_ACAD);
+    rec.calYear=rec.periodType==="cal"?rec.periodYear:"";
+    rec.acadYear=rec.periodType==="acad"?rec.periodYear:"";
     BOOL.forEach(function(f){rec[f]=$("f_"+f).checked});
     if(!rec.name){$("err").textContent="Name is required.";return}
     if(rec.reg&&students.some(function(s){return s.reg===rec.reg&&s.id!==editing})){$("err").textContent="That Reg.No already exists.";return}
@@ -573,10 +596,10 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   $("exp").onclick=async function(){
     if(!students.length){toast("Nothing to export yet");return}
     var c=function(v){return '"'+s_(v).replace(/"/g,'""')+'"'};
-    var head=["Sl","Name","Degree","Reg.No","Batch","Academic Year","Course Fee I","Course Fee II","Course Fee III","Course Fee IV","Exam Fee I","Exam Fee II","Exam Fee III","Exam Fee IV","Provisional","Consolidate","Degree","Apply"];
+    var head=["Sl","Name","Degree","Reg.No","Batch","Period","Course Fee I","Course Fee II","Course Fee III","Course Fee IV","Exam Fee I","Exam Fee II","Exam Fee III","Exam Fee IV","Provisional","Consolidate","Degree","Apply"];
     var lines=[head.map(c).join(",")];
     students.slice().sort(byEntry).forEach(function(s,i){
-      lines.push([i+1,s.name,s.degree,s.reg,getBatch(s),getAcadYear(s),s.c1,s.c2,s.c3,s.c4,s.e1,s.e2,s.e3,s.e4,s.pc?"Yes":"",s.cons?"Yes":"",s.d?"Yes":"",s.apply?"Yes":""].map(c).join(","));
+      lines.push([i+1,s.name,s.degree,s.reg,getBatch(s),formatPeriodDisplay(s),s.c1,s.c2,s.c3,s.c4,s.e1,s.e2,s.e3,s.e4,s.pc?"Yes":"",s.cons?"Yes":"",s.d?"Yes":"",s.apply?"Yes":""].map(c).join(","));
     });
     saveFile("admission-register-"+level.toLowerCase()+".csv","text/csv","\ufeff"+lines.join("\n"));
   };
@@ -603,7 +626,15 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
       var d=JSON.parse(await f.text()),n=0;
       if(!d||(!d.UG&&!d.PG&&!d.students))throw 0;
       var lv={UG:d.UG||d.students||[],PG:d.PG||[]};
-      for(var L in lv){var arr=lv[L].filter(function(x){return x&&x.id&&x.name});n+=arr.length;await putAll(L,arr)}
+      for(var L in lv){
+        var arr=lv[L].filter(function(x){return x&&x.id&&x.name}).map(function(x){
+          var o=Object.assign({},x);
+          o.periodType=o.periodType||(o.acadYear?"acad":"cal");
+          o.periodYear=o.periodYear||(o.periodType==="acad"?o.acadYear:o.calYear);
+          return o;
+        });
+        n+=arr.length;await putAll(L,arr);
+      }
       render();toast("\u2713 Restored "+n+" records");
     }catch(e){toast(e===0||e instanceof SyntaxError?"That file isn\u2019t a valid backup":"Restore failed")}
   };
