@@ -18,7 +18,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
 .logo{display:block;width:96px;height:96px;border-radius:50%;margin:0 auto 8px;object-fit:cover}
 h1{font-size:18px;margin:4px 0 2px;text-align:center;letter-spacing:.02em}
 .brand{text-align:center;margin:4px 0 10px}
@@ -47,22 +47,24 @@ button.stat{cursor:pointer}
 input,select,button{font:inherit;color:var(--text)}
 input[type=text],input[type=search],input[type=password],select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
 input[readonly]{background:var(--head);color:var(--muted)}
-.bar input{flex:1 1 200px}.bar select{flex:0 1 170px;width:auto}
+.bar input{flex:1 1 200px}.bar select{flex:0 1 165px;width:auto}
 button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;cursor:pointer}
 button.primary{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
 button.danger{color:var(--danger)}
 .tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
-table{border-collapse:collapse;width:100%;min-width:1000px;font-size:13px}
+table{border-collapse:collapse;width:100%;min-width:1280px;font-size:13px}
 th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
 th{background:var(--head);font-weight:600}
 td.l{text-align:left}
 td.act{white-space:nowrap}
 td.act button{padding:3px 8px;font-size:12px;margin:0 2px}
 .empty{color:var(--muted);padding:24px 8px}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);width:min(520px,94vw);padding:16px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);width:min(560px,94vw);padding:16px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .g3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g_cls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (max-width:520px){.g_cls{grid-template-columns:1fr}}
 .chk{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
 .chk label{display:flex;align-items:center;gap:6px;color:var(--text);margin:0;font-size:14px}
 .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
@@ -78,7 +80,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   <section id="v_login">
     <div class="login-box">
       <h2 class="login-title">Staff Login</h2>
-      <p class="login-sub">Academic Year 2025–26 Admission Register</p>
+      <p class="login-sub">Admission Register — UG &amp; PG</p>
       <label for="l_user">Username</label>
       <input type="text" id="l_user" value="READI" readonly autocomplete="username">
       <label for="l_pass">Password</label>
@@ -116,11 +118,34 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
       </div>
     </section>
     <section id="v_reg" hidden>
-      <h1>ACADEMIC YEAR 2025-26 ADMISSION</h1>
+      <h1>STUDENT ADMISSION REGISTER</h1>
       <div class="sub"><span id="lvl">UG</span> [Arts &amp; Science] – <span id="cnt">0</span></div>
       <div class="bar">
-        <input id="q" type="search" placeholder="Search name, degree or Reg.No…">
-        <select id="sort"><option value="sl">Sort: Sl</option><option value="name">Sort: Name</option><option value="reg">Sort: Reg.No</option></select>
+        <input id="q" type="search" placeholder="Search name, degree, batch or Reg.No…">
+        <select id="f_batch" aria-label="Filter by Batch">
+          <option value="">All Batches</option>
+        </select>
+        <select id="f_yr" aria-label="Filter by Year">
+          <option value="">All Years</option>
+          <option value="1st Year">1st Year</option>
+          <option value="2nd Year">2nd Year</option>
+          <option value="3rd Year">3rd Year</option>
+        </select>
+        <select id="f_cal" aria-label="Filter by Calendar Year">
+          <option value="">All Calendar Years</option>
+        </select>
+        <select id="f_acad" aria-label="Filter by Academic Year">
+          <option value="">All Academic Years</option>
+        </select>
+        <select id="sort" aria-label="Sort records">
+          <option value="sl">Sort: Sl</option>
+          <option value="name">Sort: Name</option>
+          <option value="reg">Sort: Reg.No</option>
+          <option value="batch">Sort: Batch</option>
+          <option value="year">Sort: Year</option>
+          <option value="calYear">Sort: Calendar Year</option>
+          <option value="acadYear">Sort: Academic Year</option>
+        </select>
         <button class="primary" id="add">+ Add student</button>
         <button id="exp">Export CSV</button>
         <button id="chpw">Delete password</button>
@@ -130,7 +155,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
       </div>
       <div class="tw"><table>
         <thead>
-          <tr><th rowspan="3">Sl</th><th rowspan="3">Name</th><th rowspan="3">Degree</th><th rowspan="3">Reg.No</th><th colspan="8">PAID</th><th colspan="3">Receive</th><th rowspan="3">Apply</th><th rowspan="3"></th></tr>
+          <tr><th rowspan="3">Sl</th><th rowspan="3">Name</th><th rowspan="3">Degree</th><th rowspan="3">Reg.No</th><th rowspan="3">Batch</th><th rowspan="3">Year</th><th rowspan="3">Calendar Year</th><th rowspan="3">Academic Year</th><th colspan="8">PAID</th><th colspan="3">Receive</th><th rowspan="3">Apply</th><th rowspan="3"></th></tr>
           <tr><th colspan="4">Course Fee</th><th colspan="4">Exam Fee</th><th rowspan="2">Provisional</th><th rowspan="2">Consolidate</th><th rowspan="2">Degree</th></tr>
           <tr><th>I</th><th>II</th><th>III</th><th>IV</th><th>I</th><th>II</th><th>III</th><th>IV</th></tr>
         </thead>
@@ -152,8 +177,22 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 <dialog id="dlg">
   <h2 id="dt" style="margin:0 0 4px;font-size:17px">Add student</h2>
   <label>Name *</label><input type="text" id="f_name" autocomplete="off">
-  <label>Degree</label><input type="text" id="f_degree" placeholder="e.g. B.A.Tam" autocomplete="off">
+  <label>Degree</label><input type="text" id="f_degree" placeholder="e.g. B.A.Tam / M.A.Eng" autocomplete="off">
   <label>Reg.No</label><input type="text" id="f_reg" autocomplete="off">
+  <label>Batch &amp; Study Year</label>
+  <div class="g_cls">
+    <input type="text" id="f_batch" placeholder="Batch (e.g. 2019 Batch / 2020 Batch)" autocomplete="off">
+    <select id="f_year" aria-label="Study Year">
+      <option value="1st Year">1st Year</option>
+      <option value="2nd Year">2nd Year</option>
+      <option value="3rd Year">3rd Year</option>
+    </select>
+  </div>
+  <label>Calendar Year &amp; Academic Year</label>
+  <div class="g_cls">
+    <input type="text" id="f_calYear" placeholder="Calendar Yr (e.g. 2026)" autocomplete="off">
+    <input type="text" id="f_acadYear" placeholder="Academic Yr (e.g. 2025-26)" autocomplete="off">
+  </div>
   <label>Paid – Course Fee (I / II / III / IV)</label>
   <div class="g3"><input type="text" id="f_c1"><input type="text" id="f_c2"><input type="text" id="f_c3"><input type="text" id="f_c4"></div>
   <label>Paid – Exam Fee (I / II / III / IV)</label>
@@ -184,10 +223,10 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var TEXT=["name","degree","reg","c1","c2","c3","c4","e1","e2","e3","e4"], BOOL=["pc","cons","d","apply"];
+  var TEXT=["name","degree","reg","batch","year","calYear","acadYear","c1","c2","c3","c4","e1","e2","e3","e4"], BOOL=["pc","cons","d","apply"];
+  var DEFAULT_CAL=String(new Date().getFullYear()), DEFAULT_ACAD="2025-26", PRESET_BATCHES=["2019 Batch","2020 Batch"];
   var students=[], editing=null, store=null, pwRef=null, loginRef=null, instRef=null, level="UG", data={UG:[],PG:[]}, stores={}, inst={}, LSK={UG:"students-v2",PG:"students-pg-v1"}, INF=["address","phone","email","head"];
   var AUTH_USER="READI", AUTH_KEY="readi_auth_v1", pwMode="delete";
-  // Default login password: "readi2025" (SHA-256 hex)
   var LOGIN_HASH="65cee46d967e354462c3903d8415f327bf71efbc6502cf23f1b7d6fefa75dc5c";
   var PW_HASH="64faabc314bff38871340b182aeed2c3e5baa957027512419d70b4cd75374e5f";
   var $=function(id){return document.getElementById(id)};
@@ -302,25 +341,72 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   }
 
   function s_(v){return v==null?"":String(v)}
+  function formatBatch(val){
+    var v=s_(val).trim();
+    if(!v)return "";
+    if(/^\d{4}$/.test(v))return v+" Batch";
+    return v;
+  }
+  function getBatch(s){return formatBatch(s.batch)}
+  function getYear(s){return s_(s.year)||"1st Year"}
+  function getCalYear(s){return s_(s.calYear)||DEFAULT_CAL}
+  function getAcadYear(s){return s_(s.acadYear)||DEFAULT_ACAD}
   function byEntry(a,b){return (a.ts||0)-(b.ts||0)||s_(a.name).localeCompare(s_(b.name))}
   function cell(tr,text,cls){var td=document.createElement("td");td.textContent=text;if(cls)td.className=cls;tr.appendChild(td);return td}
+  function escAttr(v){return String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 
-  function render(){homeRender();
+  function syncYearFilters(){
+    var batchSel=$("f_batch"), calSel=$("f_cal"), acadSel=$("f_acad");
+    var prevBatch=batchSel.value, prevCal=calSel.value, prevAcad=acadSel.value;
+    var batches=PRESET_BATCHES.slice(), cals=[DEFAULT_CAL], acads=[DEFAULT_ACAD];
+    students.forEach(function(s){
+      var b=getBatch(s), cy=getCalYear(s), ay=getAcadYear(s);
+      if(b&&batches.indexOf(b)<0)batches.push(b);
+      if(cy&&cals.indexOf(cy)<0)cals.push(cy);
+      if(ay&&acads.indexOf(ay)<0)acads.push(ay);
+    });
+    batches.sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})});
+    cals.sort(); acads.sort();
+    batchSel.innerHTML='<option value="">All Batches</option>'+batches.map(function(b){return '<option value="'+escAttr(b)+'">'+escAttr(b)+'</option>'}).join("");
+    calSel.innerHTML='<option value="">All Calendar Years</option>'+cals.map(function(y){return '<option value="'+escAttr(y)+'">'+escAttr(y)+'</option>'}).join("");
+    acadSel.innerHTML='<option value="">All Academic Years</option>'+acads.map(function(y){return '<option value="'+escAttr(y)+'">'+escAttr(y)+'</option>'}).join("");
+    if(prevBatch&&batches.indexOf(prevBatch)>=0)batchSel.value=prevBatch;
+    if(prevCal&&cals.indexOf(prevCal)>=0)calSel.value=prevCal;
+    if(prevAcad&&acads.indexOf(prevAcad)>=0)acadSel.value=prevAcad;
+  }
+
+  function getSortVal(s,sk){
+    if(sk==="batch")return getBatch(s);
+    if(sk==="year")return getYear(s);
+    if(sk==="calYear")return getCalYear(s);
+    if(sk==="acadYear")return getAcadYear(s);
+    return s_(s[sk]);
+  }
+
+  function render(){homeRender();syncYearFilters();
     var all=students.slice().sort(byEntry), sl={};
     all.forEach(function(s,i){sl[s.id]=i+1});
-    var q=$("q").value.trim().toLowerCase(), sk=$("sort").value;
-    var rows=all.filter(function(s){return !q||[s.name,s.degree,s.reg].join(" ").toLowerCase().indexOf(q)>=0});
-    if(sk!=="sl")rows.sort(function(a,b){return s_(a[sk]).localeCompare(s_(b[sk]),undefined,{numeric:true})});
-    $("cnt").textContent=students.length;
+    var q=$("q").value.trim().toLowerCase(), fb=$("f_batch").value, fy=$("f_yr").value, fc=$("f_cal").value, fa=$("f_acad").value, sk=$("sort").value;
+    var rows=all.filter(function(s){
+      if(fb&&getBatch(s)!==fb)return false;
+      if(fy&&getYear(s)!==fy)return false;
+      if(fc&&getCalYear(s)!==fc)return false;
+      if(fa&&getAcadYear(s)!==fa)return false;
+      return !q||[s.name,s.degree,s.reg,getBatch(s),getYear(s),getCalYear(s),getAcadYear(s)].join(" ").toLowerCase().indexOf(q)>=0;
+    });
+    if(sk!=="sl")rows.sort(function(a,b){return getSortVal(a,sk).localeCompare(getSortVal(b,sk),undefined,{numeric:true})});
+    var tag=[fb,fy,fc&&("CY "+fc),fa&&("AY "+fa)].filter(Boolean).join(" • ");
+    $("cnt").textContent=rows.length+(rows.length!==students.length?" / "+students.length:"")+(tag?" ["+tag+"]":"");
     var body=$("body");body.innerHTML="";
     if(!rows.length){
-      var tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=17;td.className="empty";
-      td.textContent=students.length?"No students match your search.":"No students yet. Tap “Add student” to begin.";
+      var tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=21;td.className="empty";
+      td.textContent=students.length?"No students match the selected filters.":"No students yet. Tap “Add student” to begin.";
       tr.appendChild(td);body.appendChild(tr);return;
     }
     rows.forEach(function(s){
       var tr=document.createElement("tr");
       cell(tr,sl[s.id]);cell(tr,s.name,"l");cell(tr,s.degree);cell(tr,s.reg);
+      cell(tr,getBatch(s));cell(tr,getYear(s));cell(tr,getCalYear(s));cell(tr,getAcadYear(s));
       ["c1","c2","c3","c4","e1","e2","e3","e4"].forEach(function(f){cell(tr,s_(s[f]))});
       BOOL.forEach(function(f){cell(tr,s[f]?"✓":"")});
       var a=cell(tr,"","act");
@@ -396,7 +482,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   }
   function show(v){
     $("v_home").hidden=v!=="home";$("v_reg").hidden=v==="home";
-    if(v!=="home"){level=v;students=data[v];store=stores[v]||null;$("lvl").textContent=v;$("q").value=""}
+    if(v!=="home"){level=v;students=data[v];store=stores[v]||null;$("lvl").textContent=v;$("q").value="";$("f_batch").value="";$("f_yr").value="";$("f_cal").value="";$("f_acad").value=""}
     document.querySelectorAll(".nav [data-v]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)});
     $("adm").classList.toggle("on",v!=="home");
     $("menu").hidden=true;render();
@@ -419,8 +505,19 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 
   function openForm(s){
     editing=s?s.id:null;
-    $("dt").textContent=s?"Edit student":"Add student";
+    $("dt").textContent=s?"Edit student ("+level+")":"Add student ("+level+")";
     TEXT.forEach(function(f){$("f_"+f).value=s&&s[f]?s[f]:""});
+    if(!s){
+      $("f_batch").value=$("f_batch").value||"";
+      $("f_year").value="1st Year";
+      $("f_calYear").value=$("f_cal").value||DEFAULT_CAL;
+      $("f_acadYear").value=$("f_acad").value||DEFAULT_ACAD;
+    }else{
+      $("f_batch").value=getBatch(s);
+      $("f_year").value=getYear(s);
+      $("f_calYear").value=getCalYear(s);
+      $("f_acadYear").value=getAcadYear(s);
+    }
     BOOL.forEach(function(f){$("f_"+f).checked=!!(s&&s[f])});
     $("err").textContent="";$("dlg").showModal();
   }
@@ -429,6 +526,10 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   $("save").onclick=async function(){
     var rec={};
     TEXT.forEach(function(f){rec[f]=$("f_"+f).value.trim()});
+    rec.batch=formatBatch(rec.batch);
+    rec.year=rec.year||"1st Year";
+    rec.calYear=rec.calYear||DEFAULT_CAL;
+    rec.acadYear=rec.acadYear||DEFAULT_ACAD;
     BOOL.forEach(function(f){rec[f]=$("f_"+f).checked});
     if(!rec.name){$("err").textContent="Name is required.";return}
     if(rec.reg&&students.some(function(s){return s.reg===rec.reg&&s.id!==editing})){$("err").textContent="That Reg.No already exists.";return}
@@ -440,10 +541,10 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   $("exp").onclick=async function(){
     if(!students.length){toast("Nothing to export yet");return}
     var c=function(v){return '"'+s_(v).replace(/"/g,'""')+'"'};
-    var head=["Sl","Name","Degree","Reg.No","Course Fee I","Course Fee II","Course Fee III","Course Fee IV","Exam Fee I","Exam Fee II","Exam Fee III","Exam Fee IV","Provisional","Consolidate","Degree","Apply"];
+    var head=["Sl","Name","Degree","Reg.No","Batch","Year","Calendar Year","Academic Year","Course Fee I","Course Fee II","Course Fee III","Course Fee IV","Exam Fee I","Exam Fee II","Exam Fee III","Exam Fee IV","Provisional","Consolidate","Degree","Apply"];
     var lines=[head.map(c).join(",")];
     students.slice().sort(byEntry).forEach(function(s,i){
-      lines.push([i+1,s.name,s.degree,s.reg,s.c1,s.c2,s.c3,s.c4,s.e1,s.e2,s.e3,s.e4,s.pc?"Yes":"",s.cons?"Yes":"",s.d?"Yes":"",s.apply?"Yes":""].map(c).join(","));
+      lines.push([i+1,s.name,s.degree,s.reg,getBatch(s),getYear(s),getCalYear(s),getAcadYear(s),s.c1,s.c2,s.c3,s.c4,s.e1,s.e2,s.e3,s.e4,s.pc?"Yes":"",s.cons?"Yes":"",s.d?"Yes":"",s.apply?"Yes":""].map(c).join(","));
     });
     saveFile("admission-register-"+level.toLowerCase()+".csv","text/csv","\ufeff"+lines.join("\n"));
   };
@@ -474,7 +575,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
       render();toast("\u2713 Restored "+n+" records");
     }catch(e){toast(e===0||e instanceof SyntaxError?"That file isn\u2019t a valid backup":"Restore failed")}
   };
-  $("q").oninput=render;$("sort").onchange=render;
+  $("q").oninput=render;$("f_batch").onchange=render;$("f_yr").onchange=render;$("f_cal").onchange=render;$("f_acad").onchange=render;$("sort").onchange=render;
   applyAuthState();
 
   if ("serviceWorker" in navigator) {
