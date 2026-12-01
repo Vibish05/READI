@@ -47,12 +47,12 @@ button.stat{cursor:pointer}
 input,select,button{font:inherit;color:var(--text)}
 input[type=text],input[type=search],input[type=password],select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
 input[readonly]{background:var(--head);color:var(--muted)}
-.bar input{flex:1 1 200px}.bar select{flex:0 1 165px;width:auto}
+.bar input{flex:1 1 200px}.bar select{flex:0 1 170px;width:auto}
 button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;cursor:pointer}
 button.primary{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
 button.danger{color:var(--danger)}
 .tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
-table{border-collapse:collapse;width:100%;min-width:1280px;font-size:13px}
+table{border-collapse:collapse;width:100%;min-width:1260px;font-size:13px}
 th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
 th{background:var(--head);font-weight:600}
 td.l{text-align:left}
@@ -63,8 +63,8 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);colo
 dialog::backdrop{background:rgba(0,0,0,.45)}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .g3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.g_cls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-@media (max-width:520px){.g_cls{grid-template-columns:1fr}}
+.g_cls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:560px){.g_cls{grid-template-columns:1fr}}
 .chk{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
 .chk label{display:flex;align-items:center;gap:6px;color:var(--text);margin:0;font-size:14px}
 .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
@@ -131,11 +131,13 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
           <option value="2nd Year">2nd Year</option>
           <option value="3rd Year">3rd Year</option>
         </select>
-        <select id="f_cal" aria-label="Filter by Calendar Year">
-          <option value="">All Calendar Years</option>
+        <select id="f_mode" aria-label="Choose Calendar or Academic Year">
+          <option value="">Calendar &amp; Academic</option>
+          <option value="cal">Calendar Year</option>
+          <option value="acad">Academic Year</option>
         </select>
-        <select id="f_acad" aria-label="Filter by Academic Year">
-          <option value="">All Academic Years</option>
+        <select id="f_period" aria-label="Select Year Value">
+          <option value="">All Years</option>
         </select>
         <select id="sort" aria-label="Sort records">
           <option value="sl">Sort: Sl</option>
@@ -148,7 +150,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
         </select>
         <button class="primary" id="add">+ Add student</button>
         <button id="exp">Export CSV</button>
-        <button id="chpw">Delete password</button>
+        <button id="chpw">Change password</button>
         <button id="bk">Backup</button>
         <button id="rs">Restore</button>
         <input type="file" id="rsf" accept=".json,application/json" hidden>
@@ -179,19 +181,23 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   <label>Name *</label><input type="text" id="f_name" autocomplete="off">
   <label>Degree</label><input type="text" id="f_degree" placeholder="e.g. B.A.Tam / M.A.Eng" autocomplete="off">
   <label>Reg.No</label><input type="text" id="f_reg" autocomplete="off">
-  <label>Batch &amp; Study Year</label>
+  <label>Batch, Study Year &amp; Year Type</label>
   <div class="g_cls">
-    <input type="text" id="f_batch" placeholder="Batch (e.g. 2019 Batch / 2020 Batch)" autocomplete="off">
+    <select id="f_batch" aria-label="Batch"></select>
     <select id="f_year" aria-label="Study Year">
       <option value="1st Year">1st Year</option>
       <option value="2nd Year">2nd Year</option>
       <option value="3rd Year">3rd Year</option>
     </select>
+    <select id="f_mode" aria-label="Choose Calendar or Academic Year">
+      <option value="cal">Calendar Year</option>
+      <option value="acad">Academic Year</option>
+    </select>
   </div>
-  <label>Calendar Year &amp; Academic Year</label>
+  <label id="f_period_lbl">Calendar Year / Academic Year</label>
   <div class="g_cls">
-    <input type="text" id="f_calYear" placeholder="Calendar Yr (e.g. 2026)" autocomplete="off">
-    <input type="text" id="f_acadYear" placeholder="Academic Yr (e.g. 2025-26)" autocomplete="off">
+    <select id="f_calYear" aria-label="Calendar Year"></select>
+    <select id="f_acadYear" aria-label="Academic Year"></select>
   </div>
   <label>Paid – Course Fee (I / II / III / IV)</label>
   <div class="g3"><input type="text" id="f_c1"><input type="text" id="f_c2"><input type="text" id="f_c3"><input type="text" id="f_c4"></div>
@@ -224,7 +230,8 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 <script>
 (function(){
   var TEXT=["name","degree","reg","batch","year","calYear","acadYear","c1","c2","c3","c4","e1","e2","e3","e4"], BOOL=["pc","cons","d","apply"];
-  var DEFAULT_CAL=String(new Date().getFullYear()), DEFAULT_ACAD="2025-26", PRESET_BATCHES=["2019 Batch","2020 Batch"];
+  var START_YEAR=2019, NOW_YEAR=new Date().getFullYear(), MAX_YEAR=Math.max(NOW_YEAR+1,2027);
+  var DEFAULT_CAL=String(NOW_YEAR), DEFAULT_ACAD="2025-26";
   var students=[], editing=null, store=null, pwRef=null, loginRef=null, instRef=null, level="UG", data={UG:[],PG:[]}, stores={}, inst={}, LSK={UG:"students-v2",PG:"students-pg-v1"}, INF=["address","phone","email","head"];
   var AUTH_USER="READI", AUTH_KEY="readi_auth_v1", pwMode="delete";
   var LOGIN_HASH="65cee46d967e354462c3903d8415f327bf71efbc6502cf23f1b7d6fefa75dc5c";
@@ -343,7 +350,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   function s_(v){return v==null?"":String(v)}
   function formatBatch(val){
     var v=s_(val).trim();
-    if(!v)return "";
+    if(!v)return START_YEAR+" Batch";
     if(/^\d{4}$/.test(v))return v+" Batch";
     return v;
   }
@@ -355,24 +362,71 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   function cell(tr,text,cls){var td=document.createElement("td");td.textContent=text;if(cls)td.className=cls;tr.appendChild(td);return td}
   function escAttr(v){return String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 
-  function syncYearFilters(){
-    var batchSel=$("f_batch"), calSel=$("f_cal"), acadSel=$("f_acad");
-    var prevBatch=batchSel.value, prevCal=calSel.value, prevAcad=acadSel.value;
-    var batches=PRESET_BATCHES.slice(), cals=[DEFAULT_CAL], acads=[DEFAULT_ACAD];
+  function buildBatchList(){
+    var list=[];
+    for(var y=START_YEAR;y<=MAX_YEAR;y++)list.push(y+" Batch");
     students.forEach(function(s){
-      var b=getBatch(s), cy=getCalYear(s), ay=getAcadYear(s);
-      if(b&&batches.indexOf(b)<0)batches.push(b);
-      if(cy&&cals.indexOf(cy)<0)cals.push(cy);
-      if(ay&&acads.indexOf(ay)<0)acads.push(ay);
+      var b=getBatch(s);
+      if(b&&list.indexOf(b)<0)list.push(b);
     });
-    batches.sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})});
-    cals.sort(); acads.sort();
+    return list;
+  }
+  function buildCalList(){
+    var list=[];
+    for(var y=START_YEAR;y<=MAX_YEAR;y++)list.push(String(y));
+    students.forEach(function(s){
+      var cy=getCalYear(s);
+      if(cy&&list.indexOf(cy)<0)list.push(cy);
+    });
+    return list;
+  }
+  function buildAcadList(){
+    var list=[];
+    for(var y=START_YEAR;y<=MAX_YEAR;y++)list.push(y+"-"+String(y+1).slice(-2));
+    students.forEach(function(s){
+      var ay=getAcadYear(s);
+      if(ay&&list.indexOf(ay)<0)list.push(ay);
+    });
+    return list;
+  }
+
+  function populatePeriodFilter(){
+    var mode=$("f_mode").value, perSel=$("f_period"), prev=perSel.value;
+    if(!mode){
+      perSel.innerHTML='<option value="">All Years</option>';
+      perSel.disabled=true;
+      return;
+    }
+    perSel.disabled=false;
+    var vals=mode==="cal"?buildCalList():buildAcadList();
+    var lbl=mode==="cal"?"All Calendar Years":"All Academic Years";
+    perSel.innerHTML='<option value="">'+lbl+'</option>'+vals.map(function(v){return '<option value="'+escAttr(v)+'">'+escAttr(v)+'</option>'}).join("");
+    if(prev&&vals.indexOf(prev)>=0)perSel.value=prev;
+  }
+
+  function syncYearFilters(){
+    var batchSel=$("f_batch"), prevBatch=batchSel.value;
+    var batches=buildBatchList();
     batchSel.innerHTML='<option value="">All Batches</option>'+batches.map(function(b){return '<option value="'+escAttr(b)+'">'+escAttr(b)+'</option>'}).join("");
-    calSel.innerHTML='<option value="">All Calendar Years</option>'+cals.map(function(y){return '<option value="'+escAttr(y)+'">'+escAttr(y)+'</option>'}).join("");
-    acadSel.innerHTML='<option value="">All Academic Years</option>'+acads.map(function(y){return '<option value="'+escAttr(y)+'">'+escAttr(y)+'</option>'}).join("");
     if(prevBatch&&batches.indexOf(prevBatch)>=0)batchSel.value=prevBatch;
-    if(prevCal&&cals.indexOf(prevCal)>=0)calSel.value=prevCal;
-    if(prevAcad&&acads.indexOf(prevAcad)>=0)acadSel.value=prevAcad;
+    populatePeriodFilter();
+  }
+
+  function syncFormSelects(curBatch,curCal,curAcad){
+    var batches=buildBatchList(), cals=buildCalList(), acads=buildAcadList();
+    $("f_batch").innerHTML=batches.map(function(b){return '<option value="'+escAttr(b)+'">'+escAttr(b)+'</option>'}).join("");
+    $("f_calYear").innerHTML=cals.map(function(y){return '<option value="'+escAttr(y)+'">'+escAttr(y)+'</option>'}).join("");
+    $("f_acadYear").innerHTML=acads.map(function(y){return '<option value="'+escAttr(y)+'">'+escAttr(y)+'</option>'}).join("");
+    $("f_batch").value=batches.indexOf(curBatch)>=0?curBatch:batches[0];
+    $("f_calYear").value=cals.indexOf(curCal)>=0?curCal:DEFAULT_CAL;
+    $("f_acadYear").value=acads.indexOf(curAcad)>=0?curAcad:DEFAULT_ACAD;
+  }
+
+  function applyFormMode(){
+    var m=$("f_mode").value;
+    $("f_calYear").hidden=m!=="cal";
+    $("f_acadYear").hidden=m!=="acad";
+    $("f_period_lbl").textContent=m==="cal"?"Select Calendar Year":"Select Academic Year";
   }
 
   function getSortVal(s,sk){
@@ -386,16 +440,17 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   function render(){homeRender();syncYearFilters();
     var all=students.slice().sort(byEntry), sl={};
     all.forEach(function(s,i){sl[s.id]=i+1});
-    var q=$("q").value.trim().toLowerCase(), fb=$("f_batch").value, fy=$("f_yr").value, fc=$("f_cal").value, fa=$("f_acad").value, sk=$("sort").value;
+    var q=$("q").value.trim().toLowerCase(), fb=$("f_batch").value, fy=$("f_yr").value, fm=$("f_mode").value, fp=$("f_period").value, sk=$("sort").value;
     var rows=all.filter(function(s){
       if(fb&&getBatch(s)!==fb)return false;
       if(fy&&getYear(s)!==fy)return false;
-      if(fc&&getCalYear(s)!==fc)return false;
-      if(fa&&getAcadYear(s)!==fa)return false;
+      if(fm==="cal"&&fp&&getCalYear(s)!==fp)return false;
+      if(fm==="acad"&&fp&&getAcadYear(s)!==fp)return false;
       return !q||[s.name,s.degree,s.reg,getBatch(s),getYear(s),getCalYear(s),getAcadYear(s)].join(" ").toLowerCase().indexOf(q)>=0;
     });
     if(sk!=="sl")rows.sort(function(a,b){return getSortVal(a,sk).localeCompare(getSortVal(b,sk),undefined,{numeric:true})});
-    var tag=[fb,fy,fc&&("CY "+fc),fa&&("AY "+fa)].filter(Boolean).join(" • ");
+    var pTag=fm&&fp?((fm==="cal"?"Calendar: ":"Academic: ")+fp):"";
+    var tag=[fb,fy,pTag].filter(Boolean).join(" • ");
     $("cnt").textContent=rows.length+(rows.length!==students.length?" / "+students.length:"")+(tag?" ["+tag+"]":"");
     var body=$("body");body.innerHTML="";
     if(!rows.length){
@@ -419,7 +474,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   }
 
   function askDelete(s){
-    $("ctext").textContent="Enter the password to delete "+(s.name||"this student")+".";
+    $("ctext").textContent="Enter the delete password to delete "+(s.name||"this student")+".";
     $("cpw").value="";$("cpw").type="password";$("cshow").checked=false;$("cerr").textContent="";
     var busy=false;
     var go=async function(){
@@ -482,7 +537,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   }
   function show(v){
     $("v_home").hidden=v!=="home";$("v_reg").hidden=v==="home";
-    if(v!=="home"){level=v;students=data[v];store=stores[v]||null;$("lvl").textContent=v;$("q").value="";$("f_batch").value="";$("f_yr").value="";$("f_cal").value="";$("f_acad").value=""}
+    if(v!=="home"){level=v;students=data[v];store=stores[v]||null;$("lvl").textContent=v;$("q").value="";$("f_batch").value="";$("f_yr").value="";$("f_mode").value="";$("f_period").value=""}
     document.querySelectorAll(".nav [data-v]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)});
     $("adm").classList.toggle("on",v!=="home");
     $("menu").hidden=true;render();
@@ -506,18 +561,14 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   function openForm(s){
     editing=s?s.id:null;
     $("dt").textContent=s?"Edit student ("+level+")":"Add student ("+level+")";
-    TEXT.forEach(function(f){$("f_"+f).value=s&&s[f]?s[f]:""});
-    if(!s){
-      $("f_batch").value=$("f_batch").value||"";
-      $("f_year").value="1st Year";
-      $("f_calYear").value=$("f_cal").value||DEFAULT_CAL;
-      $("f_acadYear").value=$("f_acad").value||DEFAULT_ACAD;
-    }else{
-      $("f_batch").value=getBatch(s);
-      $("f_year").value=getYear(s);
-      $("f_calYear").value=getCalYear(s);
-      $("f_acadYear").value=getAcadYear(s);
-    }
+    ["name","degree","reg","c1","c2","c3","c4","e1","e2","e3","e4"].forEach(function(f){$("f_"+f).value=s&&s[f]?s[f]:""});
+    var bVal=s?getBatch(s):($("f_batch").value||(START_YEAR+" Batch"));
+    var cVal=s?getCalYear(s):(($("f_mode").value==="cal"&&$("f_period").value)||DEFAULT_CAL);
+    var aVal=s?getAcadYear(s):(($("f_mode").value==="acad"&&$("f_period").value)||DEFAULT_ACAD);
+    syncFormSelects(bVal,cVal,aVal);
+    $("f_year").value=s?getYear(s):"1st Year";
+    $("f_mode").value=($("f_mode").value==="cal"||$("f_mode").value==="acad")?$("f_mode").value:(s&&s.calYear&&!s.acadYear?"cal":"acad");
+    applyFormMode();
     BOOL.forEach(function(f){$("f_"+f).checked=!!(s&&s[f])});
     $("err").textContent="";$("dlg").showModal();
   }
@@ -525,11 +576,11 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   $("cancel").onclick=function(){$("dlg").close()};
   $("save").onclick=async function(){
     var rec={};
-    TEXT.forEach(function(f){rec[f]=$("f_"+f).value.trim()});
-    rec.batch=formatBatch(rec.batch);
-    rec.year=rec.year||"1st Year";
-    rec.calYear=rec.calYear||DEFAULT_CAL;
-    rec.acadYear=rec.acadYear||DEFAULT_ACAD;
+    ["name","degree","reg","c1","c2","c3","c4","e1","e2","e3","e4"].forEach(function(f){rec[f]=$("f_"+f).value.trim()});
+    rec.batch=formatBatch($("f_batch").value);
+    rec.year=$("f_year").value||"1st Year";
+    rec.calYear=$("f_calYear").value||DEFAULT_CAL;
+    rec.acadYear=$("f_acadYear").value||DEFAULT_ACAD;
     BOOL.forEach(function(f){rec[f]=$("f_"+f).checked});
     if(!rec.name){$("err").textContent="Name is required.";return}
     if(rec.reg&&students.some(function(s){return s.reg===rec.reg&&s.id!==editing})){$("err").textContent="That Reg.No already exists.";return}
@@ -575,7 +626,12 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
       render();toast("\u2713 Restored "+n+" records");
     }catch(e){toast(e===0||e instanceof SyntaxError?"That file isn\u2019t a valid backup":"Restore failed")}
   };
-  $("q").oninput=render;$("f_batch").onchange=render;$("f_yr").onchange=render;$("f_cal").onchange=render;$("f_acad").onchange=render;$("sort").onchange=render;
+  $("q").oninput=render;$("f_batch").onchange=render;$("f_yr").onchange=render;
+  $("f_mode").onchange=function(){
+    if($("dlg").open){applyFormMode()}
+    else{$("f_period").value="";populatePeriodFilter();render()}
+  };
+  $("f_period").onchange=render;$("sort").onchange=render;
   applyAuthState();
 
   if ("serviceWorker" in navigator) {
